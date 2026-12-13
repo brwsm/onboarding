@@ -254,7 +254,7 @@ let rst;function save(){savedEl.textContent=t('saving');clearTimeout(st);st=setT
 let DBID=null;
 if(!S.cid){S.cid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2))}
 async function postEndpoint(status){if(!CONFIG.endpoint)return false;try{await fetch(CONFIG.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign(payload(),{id:S.cid,status}))});return true}catch(e){return false}}
-async function remoteSave(){if(CONFIG.endpoint){if(await postEndpoint(S.submitted?'submitted':'in progress')){S.sentDb=true;savedEl.textContent=t('savedCloud')}return}
+async function remoteSave(){if(!Object.keys(S.a).length)return;if(CONFIG.endpoint){if(await postEndpoint(S.submitted?'submitted':'in progress')){S.sentDb=true;savedEl.textContent=t('savedCloud')}return}
  if(!DB||!DBID)return;try{await DB.doc('submissions/'+DBID).set(Object.assign(payload(),{status:S.submitted?'submitted':'in progress',updated:new Date().toString()}));S.sentDb=true;savedEl.textContent=t('savedCloud')}catch(e){}}
 (async()=>{try{if(!CONFIG.dbEnabled||!window.claude)return;const d=await claude.use('db'),u=await claude.use('user');if(d&&u){DB=d;USER=u;DBID=await u.id();S.sentDb=true;if(Object.keys(S.a).length)remoteSave();if(S.view==='done')render()}}catch(e){}})();
 function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2600)}
